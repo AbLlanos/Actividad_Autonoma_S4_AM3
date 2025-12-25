@@ -1,6 +1,5 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:actividad_autonoma_am3/main.dart' show supabase; // SUPABASE: usar cliente global
 
 class listaNotasScreen extends StatefulWidget {
   const listaNotasScreen({super.key});
@@ -24,7 +23,6 @@ class _listaNotasScreenState extends State<listaNotasScreen> {
       appBar: AppBar(
         title: const Text("Lista de notas"),
         actions: [
-          //BOTON PARA RECARGGAR
           IconButton(
             onPressed: _recargar,
             icon: const Icon(Icons.refresh),
@@ -32,16 +30,14 @@ class _listaNotasScreenState extends State<listaNotasScreen> {
           ),
         ],
       ),
-      //KEY PARA RECARGAR
       body: listaNotas(context, _listaKey),
     );
   }
 }
 
-Future<List> LeerListaNotasUsuario(context) async {
-  List notas = [];
-
-  final user = FirebaseAuth.instance.currentUser;
+// SUPABASE: leer notas desde tabla `notas` filtrando por user_id
+Future<List<Map<String, dynamic>>> LeerListaNotasUsuario(BuildContext context) async {
+  final user = supabase.auth.currentUser;
   if (user == null) {
     showDialog(
       context: context,
@@ -53,53 +49,29 @@ Future<List> LeerListaNotasUsuario(context) async {
     return [];
   }
 
-  DatabaseReference starCountRef = FirebaseDatabase.instance.ref(
-    "usuarioNotas/${user.uid}/notasUsuario/",
-  );
-  final snapshot = await starCountRef.get();
-  final data = snapshot.value;
+  try {
+    final res = await supabase
+        .from('notas')
+        .select()
+        .eq('user_id', user.id);
 
-  if (data != null) {
-    if (data is Map) {
-      data.forEach((clave, value) {
-        notas.add({
-          "id": clave,
-          "titulo": value['titulo'],
-          "descripcion": value['descripcion'],
-          "precio": value['precio'],
-        });
-      });
-    } else if (data is List) {
-      for (var i = 0; i < data.length; i++) {
-        final value = data[i];
-        if (value != null) {
-          notas.add({
-            "id": i.toString(),
-            "titulo": value['titulo'] ?? '',
-            "descripcion": value['descripcion'] ?? '',
-            "precio": value['precio'] ?? '',
-          });
-        }
-      }
-    }
+    return List<Map<String, dynamic>>.from(res);
+  } catch (e) {
+    throw Exception('Error al leer notas: $e');
   }
-  return notas;
 }
 
 Widget listaNotas(BuildContext context, Key key) {
   return Container(
     color: Colors.black,
-
-    child: FutureBuilder(
+    child: FutureBuilder<List<Map<String, dynamic>>>(
       key: key,
       future: LeerListaNotasUsuario(context),
       builder: (context, snapshot) {
-        
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        
         if (snapshot.hasError) {
           return Center(
             child: Text(
@@ -110,109 +82,95 @@ Widget listaNotas(BuildContext context, Key key) {
           );
         }
 
-        
-        if (!snapshot.hasData) {
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Center(
             child: Text(
-              "No hay datos disponibles.",
-              style: TextStyle(color: Colors.white),
+              "No hay notas almacenadas para este usuario.",
+              style: TextStyle(color: Colors.white, fontSize: 16),
               textAlign: TextAlign.center,
             ),
           );
         }
 
-        if (snapshot.hasData) {
-          List data = snapshot.data!;
+        final data = snapshot.data!;
 
-          if (data.isEmpty) {
-            return const Center(
-              child: Text(
-                "No hay notas almacenadas para este usuario.",
-                style: TextStyle(color: Colors.white, fontSize: 16),
-                textAlign: TextAlign.center,
+        return ListView.builder(
+          padding: const EdgeInsets.all(8),
+          itemCount: data.length,
+          itemBuilder: (context, index) {
+            final item = data[index];
+
+            return Container(
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color.fromARGB(255, 255, 255, 255),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: const [
+                  BoxShadow(blurRadius: 4, offset: Offset(0, 2)),
+                ],
               ),
-            );
-          }
-
-          return ListView.builder(
-            padding: const EdgeInsets.all(8),
-            itemCount: data.length,
-            itemBuilder: (context, index) {
-              final item = data[index];
-
-              return Container(
-                margin: const EdgeInsets.symmetric(vertical: 6),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 255, 255, 255),
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(blurRadius: 4, offset: const Offset(0, 2)),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "ID: ${item['id']}",
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              color: Color.fromARGB(255, 75, 75, 75),
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            "Título: ${item['titulo']}",
-                            style: TextStyle(fontSize: 16),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            "Descripción: ${item['descripcion']}",
-                            style: TextStyle(fontSize: 14),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            "Precio: ${item['precio']}",
-                            style: TextStyle(fontSize: 14),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Botones Editar / Eliminar
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        IconButton(
-                          onPressed: () => editarNota(context, item),
-                          icon: const Icon(Icons.edit, color: Colors.blue),
-                          tooltip: "Editar",
+                        Text(
+                          "ID: ${item['id']}",
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: Color.fromARGB(255, 75, 75, 75),
+                          ),
                         ),
-                        IconButton(
-                          onPressed: () => eliminarNota(context, item['id']),
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          tooltip: "Eliminar",
+                        const SizedBox(height: 4),
+                        Text(
+                          "Título: ${item['titulo']}",
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "Descripción: ${item['descripcion']}",
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "Precio: ${item['precio']}",
+                          style: const TextStyle(fontSize: 14),
                         ),
                       ],
                     ),
-                  ],
-                ),
-              );
-            },
-          );
-        } else {
-          return const Center(child: CircularProgressIndicator());
-        }
+                  ),
+
+                  // Botones Editar / Eliminar
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        onPressed: () => editarNota(context, item),
+                        icon: const Icon(Icons.edit, color: Colors.blue),
+                        tooltip: "Editar",
+                      ),
+                      IconButton(
+                        onPressed: () => eliminarNota(context, item['id']),
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        tooltip: "Eliminar",
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        );
       },
     ),
   );
 }
 
-Future<void> editarNota(context, Map nota) async {
+// SUPABASE: actualizar fila en tabla `notas`
+Future<void> editarNota(BuildContext context, Map nota) async {
   TextEditingController tituloCtrl = TextEditingController(
     text: nota['titulo'],
   );
@@ -220,58 +178,81 @@ Future<void> editarNota(context, Map nota) async {
     text: nota['descripcion'],
   );
   TextEditingController precioCtrl = TextEditingController(
-    text: nota['precio'],
+    text: nota['precio'].toString(),
   );
 
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text("Editar Nota"),
+      title: const Text("Editar Nota"),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             controller: tituloCtrl,
-            decoration: InputDecoration(labelText: "Título"),
+            decoration: const InputDecoration(labelText: "Título"),
           ),
           TextField(
             controller: descCtrl,
-            decoration: InputDecoration(labelText: "Descripción"),
+            decoration: const InputDecoration(labelText: "Descripción"),
           ),
           TextField(
             controller: precioCtrl,
-            decoration: InputDecoration(labelText: "Precio"),
+            decoration: const InputDecoration(labelText: "Precio"),
+            keyboardType: TextInputType.number,
           ),
         ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text("Cancelar"),
+          child: const Text("Cancelar"),
         ),
         TextButton(
           onPressed: () async {
-            final user = FirebaseAuth.instance.currentUser;
-            if (user != null) {
-              await FirebaseDatabase.instance
-                  .ref("usuarioNotas/${user.uid}/notasUsuario/${nota['id']}")
+            try {
+              final precioNum = double.tryParse(precioCtrl.text.trim());
+
+              await supabase
+                  .from('notas')
                   .update({
-                    "titulo": tituloCtrl.text,
-                    "descripcion": descCtrl.text,
-                    "precio": precioCtrl.text,
-                  });
+                    'titulo': tituloCtrl.text.trim(),
+                    'descripcion': descCtrl.text.trim(),
+                    'precio': precioNum ?? nota['precio'],
+                  })
+                  .eq('id', nota['id']); // SUPABASE: filtro por id
 
               Navigator.pop(context);
 
               showDialog(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: Text("Éxito"),
-                  content: Text("Nota actualizada correctamente"),
+                  title: const Text("Éxito"),
+                  content: const Text("Nota actualizada correctamente"),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: Text("OK"),
+                      child: const Text("OK"),
+                    ),
+                  ],
+                ),
+              );
+
+              // SUPABASE: forzar recarga de la lista
+              final state =
+                  context.findAncestorStateOfType<_listaNotasScreenState>();
+              state?._recargar();
+            } catch (e) {
+              Navigator.pop(context);
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text("Error"),
+                  content: Text("No se pudo actualizar la nota: $e"),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text("OK"),
                     ),
                   ],
                 ),
@@ -285,12 +266,10 @@ Future<void> editarNota(context, Map nota) async {
   );
 }
 
-Future<void> eliminarNota(context, String id) async {
-  final user = FirebaseAuth.instance.currentUser;
-  if (user != null) {
-    await FirebaseDatabase.instance
-        .ref("usuarioNotas/${user.uid}/notasUsuario/$id")
-        .remove();
+// SUPABASE: borrar fila de tabla `notas`
+Future<void> eliminarNota(BuildContext context, dynamic id) async {
+  try {
+    await supabase.from('notas').delete().eq('id', id);
 
     final state = context.findAncestorStateOfType<_listaNotasScreenState>();
     state?._recargar();
@@ -298,12 +277,26 @@ Future<void> eliminarNota(context, String id) async {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text("Éxito"),
-        content: Text("Nota eliminada correctamente"),
+        title: const Text("Éxito"),
+        content: const Text("Nota eliminada correctamente"),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text("OK"),
+            child: const Text("OK"),
+          ),
+        ],
+      ),
+    );
+  } catch (e) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Error"),
+        content: Text("No se pudo eliminar la nota: $e"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text("OK"),
           ),
         ],
       ),

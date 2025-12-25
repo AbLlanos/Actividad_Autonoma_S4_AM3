@@ -1,5 +1,6 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:actividad_autonoma_am3/main.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class loginScreen extends StatelessWidget {
   const loginScreen({super.key});
@@ -119,76 +120,79 @@ Widget formularioLogin(context) {
     ),
   );
 }
-
-Future<void> iniciarSesion(correo, password, context) async {
+Future<void> iniciarSesion(
+  TextEditingController correo,
+  TextEditingController password,
+  BuildContext context,
+) async {
   if (correo.text.isEmpty || password.text.isEmpty) {
     showDialog(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text("Error"),
-          content: Text("Debe llenar todos los espacios solicitados"),
-
-          actions: [
-            TextButton(
-              onPressed: Navigator.of(context).pop,
-              child: Text("Cerrar"),
-            ),
-          ],
-        );
-      },
+      builder: (context) => AlertDialog(
+        title: const Text("Error"),
+        content: const Text("Debe llenar todos los espacios solicitados"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text("Cerrar"),
+          ),
+        ],
+      ),
     );
     return;
   }
 
   try {
-    final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
-      email: correo.text,
+    // ✅ Login con Supabase
+    final res = await supabase.auth.signInWithPassword(
+      email: correo.text.trim(),
       password: password.text,
-    );
+    ); // [web:125][web:155]
 
+    final user = res.user;
+    if (user == null) {
+      throw Exception('No se pudo iniciar sesión 1.');
+    }
+
+    // ✅ Navegar al Home (puedes pasar user.id como argumento)
     Navigator.pushNamedAndRemoveUntil(
       context,
       '/home',
       (route) => false,
-      arguments: credential.user!.uid,
+      arguments: user.id,
     );
-  } on FirebaseAuthException catch (e) {
-
-    print('ERROR CODE = ${e.code}');
-
-    String mensaje = 'Error desconocido';
-    switch (e.code) {
-      case 'user-not-found':
-      case 'auth/user-not-found':
-        mensaje = 'No existe cuenta con este correo.';
-        break;
-      case 'wrong-password':
-        mensaje = 'Contraseña incorrecta.';
-        break;
-      case 'invalid-email':
-        mensaje = 'Correo electrónico inválido.';
-        break;
-      case 'too-many-requests':
-        mensaje = 'Demasiados intentos. Intente más tarde.';
-        break;
-      case 'invalid-credential':
-        mensaje = "Credenciales inválidas";
-        break;
-      default:
-        mensaje = e.message ?? 'Error desconocido';
-    }
+  } on AuthException catch (e) {
+    print('SUPABASE ERROR: ${e.message}');
+    // Errores propios de Supabase Auth
+    final mensaje = e.message; // típicamente "Invalid login credentials" [web:147][web:146]
 
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Error'),
+          title: const Text('Error'),
           content: Text(mensaje),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text('OK'),
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+  } catch (e) {
+    // Errores inesperados (red, etc.)
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Error'),
+          content: Text('Ocurrió un error al iniciar sesión: $e'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('OK'),
             ),
           ],
         );

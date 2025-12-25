@@ -1,3 +1,4 @@
+import 'package:actividad_autonoma_am3/main.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
@@ -123,7 +124,7 @@ Widget formularioRegistro(context) {
               Text(""),
               ElevatedButton(
                 onPressed: () =>
-                    registroFire(nombre, edad, pais, correo, password, context),
+                    registroSupa(nombre, edad, pais, correo, password, context),
                 child: Text("Registrarse"),
               ),
               SizedBox(height: 20),
@@ -155,7 +156,15 @@ Widget formularioRegistro(context) {
   );
 }
 
-Future<void> registroFire(nombre, edad, pais, correo, password, context) async {
+Future<void> registroSupa(
+  TextEditingController nombre,
+  TextEditingController edad,
+  TextEditingController pais,
+  TextEditingController correo,
+  TextEditingController password,
+  BuildContext context,
+) async {
+  // Validar campos vacíos
   if (correo.text.isEmpty ||
       password.text.isEmpty ||
       nombre.text.isEmpty ||
@@ -163,59 +172,62 @@ Future<void> registroFire(nombre, edad, pais, correo, password, context) async {
       pais.text.isEmpty) {
     showDialog(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text("Error"),
-          content: Text("Debe llenar todos los campos"),
-
-          actions: [
-            TextButton(
-              onPressed: Navigator.of(context).pop,
-              child: Text("Cerrar"),
-            ),
-          ],
-        );
-      },
+      builder: (context) => AlertDialog(
+        title: const Text("Error"),
+        content: const Text("Debe llenar todos los campos"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text("Cerrar"),
+          ),
+        ],
+      ),
     );
     return;
   }
 
+  // Validar edad
   final int? edadNum = int.tryParse(edad.text.trim());
   if (edadNum == null || edadNum < 18) {
     showDialog(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text("Edad no válida"),
-          content: const Text("Debe ser mayor de 18 años para registrarse."),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text("Cerrar"),
-            ),
-          ],
-        );
-      },
+      builder: (context) => AlertDialog(
+        title: const Text("Edad no válida"),
+        content: const Text("Debe ser mayor de 18 años para registrarse."),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text("Cerrar"),
+          ),
+        ],
+      ),
     );
     return;
   }
 
   try {
-    final credential = await FirebaseAuth.instance
-        .createUserWithEmailAndPassword(
-          email: correo.text,
-          password: password.text,
-        );
-
-    GuardarRegistroDatosUsuario(
-      credential.user!.uid,
-      nombre.text,
-      edad.text,
-      pais.text,
-      correo.text,
+    // 1) Crear usuario en Supabase Auth
+    final res = await supabase.auth.signUp(
+      email: correo.text.trim(),
+      password: password.text,
     );
 
-        showDialog(
+    final user = res.user;
+    if (user == null) {
+      throw Exception('No se pudo crear el usuario.');
+    }
+
+    // 2) Guardar perfil en tabla "profiles" (o como la hayas creado)
+    await supabase.from('usuarioNotas').insert({
+      'id': user.id,
+      'nombre': nombre.text.trim(),
+      'edad': edadNum,
+      'pais': pais.text.trim(),
+      'correo': correo.text.trim(),
+    });
+
+    // 3) Mostrar éxito y navegar a login
+    showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text("¡Registro Exitoso!"),
@@ -231,40 +243,23 @@ Future<void> registroFire(nombre, edad, pais, correo, password, context) async {
         ],
       ),
     );
-
-  } on FirebaseAuthException catch (e) {
-    String mensaje = 'Error desconocido';
-    switch (e.code) {
-      case 'weak-password':
-        mensaje = 'La contraseña es muy débil. Use al menos 6 caracteres.';
-        break;
-      case 'email-already-in-use':
-        mensaje = 'El correo ya está registrado.';
-        break;
-      case 'invalid-email':
-        mensaje = 'Correo electrónico inválido.';
-        break;
-      default:
-        mensaje = e.message ?? 'Error: ${e.code}';
-    }
-
+  } catch (e) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text('Error de Registro'),
-          content: Text(mensaje),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('OK'),
-            ),
-          ],
-        );
-      },
+      builder: (context) => AlertDialog(
+        title: const Text('Error de Registro'),
+        content: Text(e.toString()),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
     );
   }
 }
+
 
 Future<void> GuardarRegistroDatosUsuario(
   uid,

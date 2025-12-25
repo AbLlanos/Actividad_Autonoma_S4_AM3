@@ -5,13 +5,22 @@ import 'package:actividad_autonoma_am3/screens/registroNotaScreen.dart';
 import 'package:actividad_autonoma_am3/screens/registroScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'firebase_options.dart';
 
+// Get a reference your Supabase client
+final supabase = Supabase.instance.client;
+
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const appGestionGastos());
+  await Supabase.initialize(
+    url: 'https://dbuieqmrxxwbtyfahijl.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRidWllcW1yeHh3YnR5ZmFoaWpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjYzODY5MjQsImV4cCI6MjA4MTk2MjkyNH0.J6-r4u8ma4JF322fI-osU2_eW3TEpm72FpvXpBZiBV8',
+  );
+
+  runApp(appGestionGastos());
 }
+
+
 
 class appGestionGastos extends StatelessWidget {
   const appGestionGastos({super.key});

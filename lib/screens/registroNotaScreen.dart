@@ -1,6 +1,5 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:actividad_autonoma_am3/main.dart' show supabase;
 
 class registroNotasUsuario extends StatelessWidget {
   const registroNotasUsuario({super.key});
@@ -8,14 +7,13 @@ class registroNotasUsuario extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Registrar nueva nota")),
-
-      body: formularioRegistroNota( context),
+      appBar: AppBar(title: const Text("Registrar nueva nota")),
+      body: formularioRegistroNota(context),
     );
   }
 }
 
-Widget formularioRegistroNota( context ) {
+Widget formularioRegistroNota(BuildContext context) {
   TextEditingController id = TextEditingController();
   TextEditingController titulo = TextEditingController();
   TextEditingController descripcion = TextEditingController();
@@ -33,31 +31,30 @@ Widget formularioRegistroNota( context ) {
     child: Center(
       child: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(16.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Center(
-                child: Text(
-                  "MiGastoNotas",
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.bold,
-                    color: Color.fromARGB(255, 0, 0, 0),
-                  ),
+              const Text(
+                "MiGastoNotas",
+                style: TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.bold,
+                  color: Color.fromARGB(255, 0, 0, 0),
                 ),
               ),
-
-              Center(
-                child: Text(
-                  "Recuerde llenar todos los campos",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 20, color: const Color.fromARGB(255, 46, 46, 46)),
+              const SizedBox(height: 8),
+              const Text(
+                "Recuerde llenar todos los campos",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  color: Color.fromARGB(255, 46, 46, 46),
                 ),
               ),
-              Text(""),
+              const SizedBox(height: 16),
 
               TextField(
                 controller: id,
@@ -73,7 +70,7 @@ Widget formularioRegistroNota( context ) {
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.title),
                   border: OutlineInputBorder(),
-                  labelText: "Ingrese un titulo",
+                  labelText: "Ingrese un título",
                 ),
               ),
               const SizedBox(height: 10),
@@ -88,6 +85,7 @@ Widget formularioRegistroNota( context ) {
               const SizedBox(height: 10),
               TextField(
                 controller: precio,
+                keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.price_change),
                   border: OutlineInputBorder(),
@@ -96,8 +94,9 @@ Widget formularioRegistroNota( context ) {
               ),
               const SizedBox(height: 20),
               ElevatedButton(
-                onPressed: () => registrarNuevaNota(id, titulo, descripcion, precio, context),
-                child: const Text("Registra nueva nota"),
+                onPressed: () =>
+                    registrarNuevaNota(id, titulo, descripcion, precio, context),
+                child: const Text("Registrar nueva nota"),
               ),
             ],
           ),
@@ -114,7 +113,6 @@ Future<void> registrarNuevaNota(
   TextEditingController precio,
   BuildContext context,
 ) async {
-
   if (id.text.isEmpty ||
       titulo.text.isEmpty ||
       descripcion.text.isEmpty ||
@@ -129,7 +127,20 @@ Future<void> registrarNuevaNota(
     return;
   }
 
-  final user = FirebaseAuth.instance.currentUser;
+  // validar precio numérico
+  final precioNum = double.tryParse(precio.text.trim());
+  if (precioNum == null) {
+    showDialog(
+      context: context,
+      builder: (context) => const AlertDialog(
+        title: Text("Precio no válido"),
+        content: Text("El precio debe ser un número."),
+      ),
+    );
+    return;
+  }
+
+  final user = supabase.auth.currentUser;
   if (user == null) {
     showDialog(
       context: context,
@@ -141,33 +152,47 @@ Future<void> registrarNuevaNota(
     return;
   }
 
-  DatabaseReference ref = FirebaseDatabase.instance.ref(
-    "usuarioNotas/${user.uid}/notasUsuario/${id.text}",
-  );
+  try {
+    //guardar DATOS EN SUPABASE
+    // Inserta en tu tabla de notas (ajusta el nombre si usas otro)
+    await supabase.from('notas').insert({
+      'id': id.text.trim(),
+      'user_id': user.id,         
+      'titulo': titulo.text.trim(),
+      'descripcion': descripcion.text.trim(),
+      'precio': precioNum,
+    }); 
 
-  await ref.set({
-    "id": id.text,
-    "titulo": titulo.text,
-    "descripcion": descripcion.text,
-    "precio": precio.text,
-  });
+    Navigator.pushNamed(context, "/home");
 
-  Navigator.pushNamed(context, "/home");
-
-  showDialog(
-    context: context,
-    builder: (context) {
-      return AlertDialog(
-        title: const Text("Felicidades"),
-        content: const Text("Nota agregada correctamente a esta cuenta"),
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Felicidades"),
+          content: const Text("Nota agregada correctamente a esta cuenta"),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text("Cerrar"),
+            ),
+          ],
+        );
+      },
+    );
+  } catch (e) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Error"),
+        content: Text("No se pudo guardar la nota: $e"),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text("Cerrar"),
           ),
         ],
-      );
-    },
-  );
+      ),
+    );
+  }
 }
-
