@@ -41,12 +41,12 @@ class Cuerpo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Bienvenido")),
+
       body: Container(
         decoration: BoxDecoration(
           image: DecorationImage(
             image: NetworkImage(
-              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQcfaNnuXQHmFukMH2dFbS25zxw5vQ8plEnsw&s",
+              "https://img.freepik.com/vector-gratis/fondo-gradiente-colorido-diseno-moderno_361591-4096.jpg?semt=ais_hybrid&w=740&q=80",
             ),
             fit: BoxFit.cover,
           ),
@@ -59,7 +59,8 @@ class Cuerpo extends StatelessWidget {
           
               Center(
                 child: Text(
-                  "MaxNotas",
+                  "MiGastoNotas",
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 40,
                     fontWeight: FontWeight.bold,
@@ -67,7 +68,7 @@ class Cuerpo extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(height: 30),
+              Text(""),
               
               Container(
                 width: 200,
@@ -75,12 +76,24 @@ class Cuerpo extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   image: DecorationImage(
-                    image: NetworkImage("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbUd59LRjId4FdTo8A5lG64HRQX4tAZn7dBA&s"),
+                    image: NetworkImage("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTv1PfaMeCcjUkYobd8jlLajkEC0ejkHlv6kw&s"),
                     fit: BoxFit.cover,
                   ),
                 ),
               ),
-              SizedBox(height: 50),
+              Text(""),
+
+              Center(
+                child: Text(
+                  "Se parte de la mejor Aplicación de Gestión de Gastos ",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Color.fromRGBO(12, 12, 12, 1),
+                  ),
+                ),
+              ),
+              Text(""),
               
               SizedBox(
                 width: double.infinity,
@@ -89,8 +102,7 @@ class Cuerpo extends StatelessWidget {
                   child: Text("Iniciar sesión"),
                 ),
               ),
-          
-              SizedBox(height: 20),
+              Text(""),
           
           
               SizedBox(

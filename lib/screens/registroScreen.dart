@@ -27,128 +27,128 @@ Widget formularioRegistro(context) {
       decoration: BoxDecoration(
         image: DecorationImage(
           image: NetworkImage(
-            "https://e0.pxfuel.com/wallpapers/359/245/desktop-wallpaper-orange-and-black-gradient-dark-color-gradient-thumbnail.jpg",
+            "https://img.freepik.com/vector-gratis/fondo-diseno-patrones-organicos-abstractos_1048-20014.jpg?semt=ais_hybrid&w=740&q=80",
           ),
           fit: BoxFit.cover,
         ),
       ),
 
-      child: Padding(
-        padding: const EdgeInsets.all(30.0),
+      child: Container(
+        color: Colors.white.withValues(alpha: 0.7),
 
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Padding(
+          padding: const EdgeInsets.all(30.0),
 
-          children: [
-            Center(
-              child: Text(
-                "MaxNotas",
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+
+            children: [
+              Center(
+                child: Text(
+                  "MiGastoNotas",
+                  style: TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
                 ),
               ),
-            ),
+              Text(""),
 
-            Center(
-              child: Text(
-                "Registro",
-                style: TextStyle(fontSize: 20, color: Colors.grey),
+              Center(
+                child: Text(
+                  "Recuerde llenar todos los campos obligatoriamente",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 20, color: Colors.grey[80]),
+                ),
               ),
-            ),
-            Text(""),
-            Center(
-              child: Text(
-                "Debe llenar todos los campos",
-                style: TextStyle(fontSize: 15, color: Colors.grey),
+              Text(""),
+
+              //Nombre
+              TextField(
+                controller: nombre,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.person),
+                  border: OutlineInputBorder(),
+                  labelText: "Ingrese su nombre completo",
+                ),
               ),
-            ),
-            Text(""),
 
-            //Nombre
-            TextField(
-              controller: nombre,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.person),
-                border: OutlineInputBorder(),
-                labelText: "Ingrese su nombre completo",
+              Text(""),
+              //Edad
+              TextField(
+                controller: edad,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.timer),
+                  border: OutlineInputBorder(),
+                  labelText: "Ingrese su edad",
+                ),
               ),
-            ),
 
-            Text(""),
-            //Edad
-            TextField(
-              controller: edad,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.timer),
-                border: OutlineInputBorder(),
-                labelText: "Ingrese su edad",
+              Text(""),
+              //Pais
+              TextField(
+                controller: pais,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.location_city_rounded),
+                  border: OutlineInputBorder(),
+                  labelText: "Ingrese su país de residencia",
+                ),
               ),
-            ),
 
-            Text(""),
-            //Pais
-            TextField(
-              controller: pais,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.location_city_rounded),
-                border: OutlineInputBorder(),
-                labelText: "Ingrese su país de residencia",
+              Text(""),
+              //Correo
+              TextField(
+                controller: correo,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.email),
+                  border: OutlineInputBorder(),
+                  labelText: "Ingrese un correo eléctronico",
+                ),
               ),
-            ),
 
-            Text(""),
-            //Correo
-            TextField(
-              controller: correo,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.email),
-                border: OutlineInputBorder(),
-                labelText: "Ingrese un correo eléctronico",
+              Text(""),
+              //Contraseña
+              TextField(
+                controller: password,
+                obscureText: true,
+                decoration: InputDecoration(
+                  prefixIcon: Icon(Icons.password),
+                  border: OutlineInputBorder(),
+                  labelText: "Ingrese su contraseña",
+                ),
               ),
-            ),
 
-            Text(""),
-            //Contraseña
-            TextField(
-              controller: password,
-              obscureText: true,
-              decoration: InputDecoration(
-                prefixIcon: Icon(Icons.password),
-                border: OutlineInputBorder(),
-                labelText: "Ingrese su contraseña",
+              Text(""),
+              ElevatedButton(
+                onPressed: () =>
+                    registroFire(nombre, edad, pais, correo, password, context),
+                child: Text("Registrarse"),
               ),
-            ),
+              SizedBox(height: 20),
 
-            Text(""),
-            ElevatedButton(
-              onPressed: () =>
-                  registroFire(nombre, edad, pais, correo, password, context),
-              child: Text("Registrarse"),
-            ),
-            SizedBox(height: 20),
-
-            Center(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    "Ya tienes una cuenta",
-                    style: TextStyle(color: Colors.white),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, "/login"),
-                    child: const Text(
-                      "Iniciar sesión",
-                      style: TextStyle(color: Color.fromARGB(255, 90, 38, 4)),
+              Center(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      "¿Ya tienes una cuenta?",
+                      style: TextStyle(color: Color.fromARGB(255, 54, 54, 54)),
                     ),
-                  ),
-                ],
+                    TextButton(
+                      onPressed: () => Navigator.pushNamed(context, "/login"),
+                      child: const Text(
+                        "Iniciar sesión",
+                        style: TextStyle(color: Color.fromARGB(255, 80, 32, 0)),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
@@ -179,6 +179,27 @@ Future<void> registroFire(nombre, edad, pais, correo, password, context) async {
     );
     return;
   }
+
+  final int? edadNum = int.tryParse(edad.text.trim());
+  if (edadNum == null || edadNum < 18) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Edad no válida"),
+          content: const Text("Debe ser mayor de 18 años para registrarse."),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text("Cerrar"),
+            ),
+          ],
+        );
+      },
+    );
+    return;
+  }
+
   try {
     final credential = await FirebaseAuth.instance
         .createUserWithEmailAndPassword(
@@ -194,7 +215,23 @@ Future<void> registroFire(nombre, edad, pais, correo, password, context) async {
       correo.text,
     );
 
-    Navigator.pushNamed(context, "/login");
+        showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("¡Registro Exitoso!"),
+        content: const Text("Tu cuenta ha sido creada correctamente."),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              Navigator.pushNamed(context, "/login");
+            },
+            child: const Text("Ir al Login"),
+          ),
+        ],
+      ),
+    );
+
   } on FirebaseAuthException catch (e) {
     String mensaje = 'Error desconocido';
     switch (e.code) {

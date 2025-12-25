@@ -43,30 +43,46 @@ class _homeScreenState extends State<homeScreen> {
   Widget build(BuildContext context) {
     if (datosUsuario == null) {
       return Scaffold(
-        appBar: AppBar(
-          title:  Text("Bienvenido de nuevo"),
-        ),
+        appBar: AppBar(title: Text("Bienvenido")),
         body: Center(child: CircularProgressIndicator()),
       );
     }
 
     return Scaffold(
-
       appBar: AppBar(
-        title: const Text("Bienvenido de nuevo"),
+        title: Text("Bienvenido"),
+
+        //Funcion para salir
         actions: [
           IconButton(
             icon: const Icon(Icons.exit_to_app),
             tooltip: "Salir",
             onPressed: () async {
               await FirebaseAuth.instance.signOut();
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                '/login',
-                (route) => false,
+
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text("Sesión cerrada"),
+                  content: const Text("La sesión se cerró exitosamente."),
+                  actions: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          '/login',
+                          (route) => false,
+                        );
+                      },
+                      child: const Text("OK"),
+                    ),
+                  ],
+                ),
               );
             },
           ),
+
         ],
       ),
       body: Container(
@@ -79,7 +95,8 @@ class _homeScreenState extends State<homeScreen> {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(10.0),
+          padding: EdgeInsets.all(10.0),
+
           child: Center(
             child: SizedBox(
               width: double.infinity,
@@ -87,25 +104,104 @@ class _homeScreenState extends State<homeScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text("Bienvenido", style: TextStyle(fontSize: 20)),
-                  Text("Tus datos:", style: TextStyle(fontSize: 15)),
-                  Text(
-                    "Nombre: ${datosUsuario!['nombre'] ?? 'Sin edad'}",
-                    style: TextStyle(fontSize: 18),
+                  Center(
+                    child: Text(
+                      "MiGastoNotas",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 40,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
                   ),
-                  Text(
-                    "Edad: ${datosUsuario!['edad'] ?? 'Sin edad'}",
-                    style: TextStyle(fontSize: 16),
+
+                  SizedBox(height: 8),
+                  Text("Información personal", style: TextStyle(fontSize: 20)),
+
+                  SizedBox(height: 16),
+
+                  Container(
+                    padding: EdgeInsets.all(16),
+                    margin: EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.2),
+                          blurRadius: 6,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Nombre
+                        Row(
+                          children: [
+                            Icon(Icons.person, color: Colors.blueGrey),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                "Nombre: ${datosUsuario!['nombre'] ?? 'Sin nombre'}",
+                                style: TextStyle(fontSize: 16),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8),
+
+                        // Edad
+                        Row(
+                          children: [
+                            Icon(Icons.cake, color: Colors.blueGrey),
+                            SizedBox(width: 8),
+                            Text(
+                              "Edad: ${datosUsuario!['edad'] ?? 'Sin edad'}",
+                              style: TextStyle(fontSize: 16),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8),
+
+                        // País
+                        Row(
+                          children: [
+                            Icon(Icons.location_on, color: Colors.blueGrey),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                "País: ${datosUsuario!['pais'] ?? 'Sin país'}",
+                                style: TextStyle(fontSize: 16),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8),
+
+                        // Correo
+                        Row(
+                          children: [
+                            Icon(Icons.email, color: Colors.blueGrey),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                "Correo: ${datosUsuario!['correo'] ?? 'Sin correo'}",
+                                style: TextStyle(fontSize: 16),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  Text(
-                    "País: ${datosUsuario!['pais'] ?? 'Sin país'}",
-                    style: TextStyle(fontSize: 16),
-                  ),
-                  Text(
-                    datosUsuario!['correo'] ?? 'Sin correo',
-                    style: TextStyle(fontSize: 16),
-                  ),
-                  SizedBox(height: 30),
+
+                  SizedBox(height: 10),
+                  Text("Opciones del perfil", style: TextStyle(fontSize: 18)),
+                  SizedBox(height: 10),
+
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -114,6 +210,7 @@ class _homeScreenState extends State<homeScreen> {
                       child: Text("Registrar nueva nota"),
                     ),
                   ),
+
                   SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,
@@ -132,4 +229,3 @@ class _homeScreenState extends State<homeScreen> {
     );
   }
 }
-

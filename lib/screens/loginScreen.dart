@@ -12,6 +12,7 @@ class loginScreen extends StatelessWidget {
     );
   }
 }
+
 Widget formularioLogin(context) {
   TextEditingController correo = TextEditingController();
   TextEditingController password = TextEditingController();
@@ -38,7 +39,8 @@ Widget formularioLogin(context) {
                   SizedBox(height: 30),
                   Center(
                     child: Text(
-                      "MaxNotas",
+                      "MiGastoNotas",
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.bold,
@@ -49,12 +51,14 @@ Widget formularioLogin(context) {
                   SizedBox(height: 10),
                   Text(
                     "Iniciar sesión",
-                    style: TextStyle(fontSize: 20, color: Colors.grey),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 25, color: Colors.grey[90]),
                   ),
                   SizedBox(height: 10),
                   Text(
                     "Debe llenar todos los campos",
-                    style: TextStyle(fontSize: 15, color: Colors.grey),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 20, color: Colors.grey[90]),
                   ),
                   SizedBox(height: 30),
                   //Correo
@@ -93,10 +97,13 @@ Widget formularioLogin(context) {
                           style: TextStyle(color: Colors.white),
                         ),
                         TextButton(
-                          onPressed: () => Navigator.pushNamed(context, "/registro"),
+                          onPressed: () =>
+                              Navigator.pushNamed(context, "/registro"),
                           child: const Text(
                             "Registrarse",
-                            style: TextStyle(color: Color.fromARGB(255, 255, 102, 0)),
+                            style: TextStyle(
+                              color: Color.fromARGB(255, 37, 15, 1),
+                            ),
                           ),
                         ),
                       ],
@@ -113,7 +120,6 @@ Widget formularioLogin(context) {
   );
 }
 
-
 Future<void> iniciarSesion(correo, password, context) async {
   if (correo.text.isEmpty || password.text.isEmpty) {
     showDialog(
@@ -121,7 +127,7 @@ Future<void> iniciarSesion(correo, password, context) async {
       builder: (context) {
         return AlertDialog(
           title: Text("Error"),
-          content: Text("Debe llenar los espacios"),
+          content: Text("Debe llenar todos los espacios solicitados"),
 
           actions: [
             TextButton(
@@ -132,6 +138,7 @@ Future<void> iniciarSesion(correo, password, context) async {
         );
       },
     );
+    return;
   }
 
   try {
@@ -147,9 +154,13 @@ Future<void> iniciarSesion(correo, password, context) async {
       arguments: credential.user!.uid,
     );
   } on FirebaseAuthException catch (e) {
+
+    print('ERROR CODE = ${e.code}');
+
     String mensaje = 'Error desconocido';
     switch (e.code) {
       case 'user-not-found':
+      case 'auth/user-not-found':
         mensaje = 'No existe cuenta con este correo.';
         break;
       case 'wrong-password':
@@ -161,15 +172,18 @@ Future<void> iniciarSesion(correo, password, context) async {
       case 'too-many-requests':
         mensaje = 'Demasiados intentos. Intente más tarde.';
         break;
+      case 'invalid-credential':
+        mensaje = "Credenciales inválidas";
+        break;
       default:
-        mensaje = 'Error imprevisto. Intente más tarde.';
+        mensaje = e.message ?? 'Error desconocido';
     }
 
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Error de Login'),
+          title: Text('Error'),
           content: Text(mensaje),
           actions: [
             TextButton(

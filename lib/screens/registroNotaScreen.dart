@@ -33,7 +33,7 @@ Widget formularioRegistroNota( context ) {
     child: Center(
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: EdgeInsets.all(16.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -41,19 +41,20 @@ Widget formularioRegistroNota( context ) {
             children: [
               Center(
                 child: Text(
-                  "MaxNotas",
+                  "MiGastoNotas",
                   style: TextStyle(
                     fontSize: 40,
                     fontWeight: FontWeight.bold,
-                    color: const Color.fromARGB(255, 0, 0, 0),
+                    color: Color.fromARGB(255, 0, 0, 0),
                   ),
                 ),
               ),
 
               Center(
                 child: Text(
-                  "Registrar nueva nota",
-                  style: TextStyle(fontSize: 20, color: const Color.fromARGB(255, 70, 70, 70)),
+                  "Recuerde llenar todos los campos",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 20, color: const Color.fromARGB(255, 46, 46, 46)),
                 ),
               ),
               Text(""),
@@ -113,6 +114,21 @@ Future<void> registrarNuevaNota(
   TextEditingController precio,
   BuildContext context,
 ) async {
+
+  if (id.text.isEmpty ||
+      titulo.text.isEmpty ||
+      descripcion.text.isEmpty ||
+      precio.text.isEmpty) {
+    showDialog(
+      context: context,
+      builder: (context) => const AlertDialog(
+        title: Text("Error"),
+        content: Text("Debe llenar todos los campos solicitados."),
+      ),
+    );
+    return;
+  }
+
   final user = FirebaseAuth.instance.currentUser;
   if (user == null) {
     showDialog(
