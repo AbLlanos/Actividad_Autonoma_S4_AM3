@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "677001709422",
+    "firebase_url": "https://appmoviles3-6038b-default-rtdb.firebaseio.com",
+    "project_id": "appmoviles3-6038b",
+    "storage_bucket": "appmoviles3-6038b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:677001709422:android:e3b0c0e67e2b348cd1a37f",
+        "android_client_info": {
+          "package_name": "com.example.actividad_autonoma_am3"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBF470uy2dhzWVe8VL6TG_qllx8zPxAbjM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
